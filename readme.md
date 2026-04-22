@@ -141,5 +141,52 @@ vault write -f auth/approle/role/configserver-role/secret-id
             #secret_id
 ```
 
+Secret Resolution
+```text
+# Request:
+/account/dev
+
+# Vault lookup:
+kv/account
+kv/account/dev
+```
+
+Test Config Server
+```bash
+curl http://localhost:8888/account/dev
+```
+
+Expected response:
+```json
+{
+  "name": "account",
+  "profiles": ["dev"],
+  "propertySources": [
+    {
+      "name": "vault:account/dev",
+      "source": {
+        "username": "devith",
+        "password": "123456"
+      }
+    }
+  ]
+}
+```
+
+Useful Commands
+```bash
+# Read Secret
+docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -it vault \
+vault kv get kv/account/dev
+
+# Test AppRole Login
+curl --request POST \
+  --data '{
+    "role_id":"ROLE_ID",
+    "secret_id":"SECRET_ID"
+  }' \
+  https://vault.devith.it.com/v1/auth/approle/login
+```
+
 Here the example of using Vault in Spring Cloud Config Server
 url: https://github.com/chengdevith/spring-cloud-config-server.git
